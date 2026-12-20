@@ -7,7 +7,7 @@
 1. 需求文档与技术方案文档。
 2. React + Vite + Tailwind CSS Web 控制台。
 3. Express + SQLite 后端。
-4. twitterapi.io 接入骨架。
+4. 可选的 X 关键词搜索。
 5. Bing 搜索抓取、Hacker News、GitHub Trending、arXiv 数据源。
 6. OpenRouter AI 分析链路。
 7. WebSocket 实时推送。
@@ -34,7 +34,7 @@ npm install
 将 apps/server/.env.example 复制为 apps/server/.env，并填写以下关键项：
 
 1. OPENROUTER_API_KEY
-2. TWITTERAPI_IO_KEY
+2. X_SEARCH_ORIGIN 和 X_SEARCH_KEY（可选，需同时设置）
 3. SMTP_HOST
 4. SMTP_PORT
 5. SMTP_USER
@@ -43,6 +43,18 @@ npm install
 8. NOTIFY_EMAIL_TO
 9. VAPID_PUBLIC_KEY
 10. VAPID_PRIVATE_KEY
+
+TwitterAPI.io 已停服，旧配置 `TWITTERAPI_IO_KEY` 无法恢复检索。若使用兼容服务，
+请在服务端设置可信的 HTTPS 源地址和对应的独立密钥，例如：
+
+```dotenv
+X_SEARCH_ORIGIN=https://api.blipbird.com
+X_SEARCH_KEY=replace_with_matching_key
+```
+
+每个关键词每轮请求一页，按返回结果计费的服务可能收取整页费用，应用只筛选前 10 条。
+在公开部署前限制监控创建和扫描入口的访问。删除这两项并重启可恢复原配置。
+不配置 X 时，其他四个来源仍可使用。
 
 ### 3. 启动开发环境
 
@@ -70,7 +82,7 @@ npm run dev
 4. 检查热点流是否更新。
 5. 如已配置 VAPID，点击启用浏览器推送。
 6. 如已配置 SMTP，确认邮件通知是否送达。
-7. 如已配置 OpenRouter 和 twitterapi.io，检查 AI 分析与 Twitter 数据是否生效。
+7. 如已配置 OpenRouter 和 X 搜索，检查 AI 分析与 Twitter 数据是否生效。
 
 ## 当前限制
 

@@ -1,5 +1,5 @@
 import * as cheerio from 'cheerio';
-import { env } from './config.js';
+import { twitterSource } from './config.js';
 import type { MonitorKeyword, SourceItem, SourceName } from './types.js';
 import { jsonResponse, nowIso, stripHtml, toErrorMessage } from './utils.js';
 
@@ -38,25 +38,24 @@ export async function collectSourceItems(monitor: MonitorKeyword): Promise<Sourc
 }
 
 async function collectTwitter(monitor: MonitorKeyword): Promise<SourceResult> {
-  if (!env.TWITTERAPI_IO_KEY) {
-    return {
-      source: 'twitter',
-      items: [],
-      error: 'Missing TWITTERAPI_IO_KEY',
-    };
+  const source = twitterSource();
+  if (!source) {
+    return { source: 'twitter', items: [], error: 'Check X search origin and credentials' };
   }
 
-  const query = encodeURIComponent(buildSearchQuery(monitor.keyword));
-  const response = await fetch(
-    `https://api.twitterapi.io/v1/twitter/tweet/advanced_search?query=${query}&cursor=`,
-    {
-      headers: {
-        Authorization: `Bearer ${env.TWITTERAPI_IO_KEY}`,
-      },
-    },
-  );
+  const url = new URL(source.endpoint);
+  url.searchParams.set('query', buildSearchQuery(monitor.keyword));
+  if (source.legacy) url.searchParams.set('cursor', '');
+  else url.searchParams.set('queryType', 'Latest');
 
+  const headers = new Headers();
+  if (source.legacy) headers.set('Authorization', `Bearer ${source.key}`);
+  else headers.set('X-API-Key', source.key);
+  const response = await fetch(url.toString(), { headers, redirect: 'error' });
   const payload = await jsonResponse<any>(response);
+  if (payload?.status === 'error' || (!Array.isArray(payload?.tweets) && !Array.isArray(payload?.data))) {
+    throw new Error('Invalid X search response');
+  }
   const tweets = Array.isArray(payload.tweets) ? payload.tweets : Array.isArray(payload.data) ? payload.data : [];
   const fetchedAt = nowIso();
 

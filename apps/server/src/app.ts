@@ -1,7 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import { z } from 'zod';
-import { env, hasWebPushConfig } from './config.js';
+import { env, hasWebPushConfig, twitterSource } from './config.js';
 import {
   createMonitor,
   deleteMonitor,
@@ -45,7 +45,7 @@ export function createApp(onRealtimeEvent?: (event: HotspotEvent) => void) {
       now: new Date().toISOString(),
       emailReady,
       webPushReady: hasWebPushConfig,
-      twitterReady: Boolean(env.TWITTERAPI_IO_KEY),
+      twitterReady: Boolean(twitterSource()),
       aiReady: Boolean(env.OPENROUTER_API_KEY),
     });
   });
@@ -68,8 +68,8 @@ export function createApp(onRealtimeEvent?: (event: HotspotEvent) => void) {
       sourceHealth: [
         {
           source: 'twitter',
-          status: env.TWITTERAPI_IO_KEY ? 'ready' : 'missing-config',
-          detail: env.TWITTERAPI_IO_KEY ? 'twitterapi.io connected' : 'Missing TWITTERAPI_IO_KEY',
+          status: twitterSource() ? 'ready' : 'missing-config',
+          detail: twitterSource() ? 'X search configured' : 'Check X search settings',
         },
         {
           source: 'bing',
